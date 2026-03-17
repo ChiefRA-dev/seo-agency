@@ -1,65 +1,76 @@
 'use client';
 import { motion } from 'framer-motion';
+import { useEffect, useState } from 'react';
 
 export const SpectralWave = () => {
+  const [isMobile, setIsMobile] = useState(false);
+
+  useEffect(() => {
+    const checkSize = () => setIsMobile(window.innerWidth < 1024);
+    checkSize();
+    window.addEventListener('resize', checkSize);
+    return () => window.removeEventListener('resize', checkSize);
+  }, []);
+
   return (
     <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
       <svg
-        viewBox="0 0 1440 5000" 
-        className="w-full h-full opacity-80" // Am scăzut opacitatea la 80% pentru a lăsa negrul să "străpungă" mai bine culorile
+        // CHIEIA REZOLVĂRII: ViewBox dinamic pentru a nu strica raportul de aspect
+        viewBox={isMobile ? "0 0 1440 7000" : "0 0 1440 5000"} 
+        className="w-full h-full opacity-80"
         preserveAspectRatio="none"
       >
         <defs>
           <linearGradient id="rainbow-gradient" x1="0%" y1="0%" x2="100%" y2="0%">
-            {/* CULORILE ORIGINALE: Pure Neon Hex Codes */}
-            <stop offset="0%" stopColor="#ff0000" />   {/* Pure Red */}
-            <stop offset="20%" stopColor="#ffff00" />  {/* Pure Yellow */}
-            <stop offset="40%" stopColor="#00ff00" />  {/* Pure Green */}
-            <stop offset="60%" stopColor="#00ffff" />  {/* Pure Cyan */}
-            <stop offset="80%" stopColor="#0000ff" />  {/* Pure Blue */}
-            <stop offset="100%" stopColor="#ff00ff" /> {/* Pure Magenta */}
+            <stop offset="0%" stopColor="#ff0000" />
+            <stop offset="20%" stopColor="#ffff00" />
+            <stop offset="40%" stopColor="#00ff00" />
+            <stop offset="60%" stopColor="#00ffff" />
+            <stop offset="80%" stopColor="#0000ff" />
+            <stop offset="100%" stopColor="#ff00ff" />
           </linearGradient>
           <filter id="neon-glow">
-            {/* Am redus blur-ul de la 60 la 45 pentru a face "miezul" frânghiei mai definit și mai luminos */}
             <feGaussianBlur stdDeviation="45" result="blur" />
             <feComposite in="SourceGraphic" in2="blur" operator="over" />
           </filter>
         </defs>
-        
-        {/* Unda 1: Fixată la y=2100 (Perfect pentru Rândul 1) */}
-        <motion.path
-          d="M-100 2100 C 200 1200, 500 3000, 720 2100 C 940 1200, 1240 3000, 1540 2100"
-          stroke="url(#rainbow-gradient)"
-          strokeWidth="110"
-          fill="transparent"
-          filter="url(#neon-glow)"
-          animate={{ 
-            d: [
-              "M-100 2100 C 200 1200, 500 3000, 720 2100 C 940 1200, 1240 3000, 1540 2100",
-              "M-100 2100 C 200 3000, 500 1200, 720 2100 C 940 3000, 1240 1200, 1540 2100",
-              "M-100 2100 C 200 1200, 500 3000, 720 2100 C 940 1200, 1240 3000, 1540 2100"
-            ]
-          }}
-          transition={{ duration: 12, repeat: Infinity, ease: "linear" }}
-        />
 
-        {/* Unda 2: Fixată la y=3850 (Centrată pe Rândul 2) */}
-        <motion.path
-          d="M-100 3850 C 200 2950, 500 4750, 720 3850 C 940 2950, 1240 4750, 1540 3850"
-          stroke="url(#rainbow-gradient)"
-          strokeWidth="120"
-          fill="transparent"
-          filter="url(#neon-glow)"
-          animate={{ 
-            d: [
-              "M-100 3850 C 200 2950, 500 4750, 720 3850 C 940 2950, 1240 4750, 1540 3850",
-              "M-100 3850 C 200 4750, 500 2950, 720 3850 C 940 4750, 1240 2950, 1540 3850",
-              "M-100 3850 C 200 2950, 500 4750, 720 3850 C 940 2950, 1240 4750, 1540 3850"
-            ]
-          }}
-          transition={{ duration: 15, repeat: Infinity, ease: "linear", delay: 2 }}
-        />
+        {isMobile ? (
+          /* --- VERSIUNEA MOBIL (Sistem 7000px) --- */
+          <>
+            <Wave y={1300} amp={400} dur={10} delay={0} width={100} />
+            <Wave y={2200} amp={400} dur={12} delay={1} width={110} />
+            <Wave y={3100} amp={400} dur={14} delay={2} width={105} />
+            <Wave y={4000} amp={400} dur={16} delay={3} width={115} />
+            <Wave y={4900} amp={400} dur={13} delay={4} width={110} />
+            <Wave y={5800} amp={400} dur={15} delay={5} width={120} />
+          </>
+        ) : (
+          /* --- REVERT TOTAL LA DESKTOP V2.4 (Sistem 5000px) --- */
+          <>
+            <Wave y={2100} amp={900} dur={12} delay={0} width={120} />
+            <Wave y={3850} amp={900} dur={15} delay={2} width={130} />
+          </>
+        )}
       </svg>
     </div>
   );
 };
+
+const Wave = ({ y, amp, dur, delay, width }: { y: number; amp: number; dur: number; delay: number; width: number }) => (
+  <motion.path
+    d={`M-100 ${y} C 200 ${y - amp}, 500 ${y + amp}, 720 ${y} C 940 ${y - amp}, 1240 ${y + amp}, 1540 ${y}`}
+    stroke="url(#rainbow-gradient)"
+    strokeWidth={width}
+    fill="transparent"
+    filter="url(#neon-glow)"
+    animate={{ 
+      d: [
+        `M-100 ${y} C 200 ${y - amp}, 500 ${y + amp}, 720 ${y} C 940 ${y - amp}, 1240 ${y + amp}, 1540 ${y}`,
+        `M-100 ${y} C 200 ${y + amp}, 500 ${y - amp}, 720 ${y} C 940 ${y + amp}, 1240 ${y - amp}, 1540 ${y}`,
+        `M-100 ${y} C 200 ${y - amp}, 500 ${y + amp}, 720 ${y} C 940 ${y - amp}, 1240 ${y + amp}, 1540 ${y}`
+      ]
+    }}
+    transition={{ duration: dur, repeat: Infinity, ease: "linear", delay }}
+  />
+);
