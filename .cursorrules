@@ -1,0 +1,9 @@
+Project Structure Context:
+- Root Project: D:\GitHub\Proiecte\Cursor\seo-agency
+- Assets Path: D:\GitHub\Proiecte\Cursor\seo-agency\public\assets
+- Design Skill (MCP): D:\GitHub\Proiecte\ui-ux-pro-max-skill
+
+Rules:
+1. Always use absolute paths for internal tools if relative paths fail.
+2. For any 3D assets, prioritize files located in /public/assets.
+3. When referencing the UI-UX skill, look into the sibling directory ../../ui-ux-pro-max-skill.

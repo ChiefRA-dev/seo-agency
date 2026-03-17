@@ -1,0 +1,12 @@
+{
+  "mcpServers": {
+    "UI-UX-Local": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "tsx",
+        "D:/GitHub/Proiecte/ui-ux-pro-max-skill/cli/src/index.ts"
+      ]
+    }
+  }
+}
