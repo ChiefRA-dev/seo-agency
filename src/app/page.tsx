@@ -1,5 +1,6 @@
 'use client'; 
 import { SpectralWave } from "@/components/SpectralWave";
+import { LocalWave } from "@/components/LocalWave"; // Noua componentă
 import Image from "next/image";
 import { useState, MouseEvent, TouchEvent } from "react";
 
@@ -12,17 +13,15 @@ const services = [
   { id: 'growth', title: 'Trajectory Modeling', desc: 'Compounding growth loops derived from technical mastery.', img: '/assets/growth.png' },
 ];
 
-const SpotlightCard = ({ service }: { service: typeof services[0] }) => {
+const SpotlightCard = ({ service, index }: { service: typeof services[0], index: number }) => {
   const [mousePos, setMousePos] = useState({ x: 0, y: 0 });
   const [isHovered, setIsHovered] = useState(false);
 
-  // Detectie Mouse
   const handleMouseMove = (e: MouseEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     setMousePos({ x: e.clientX - rect.left, y: e.clientY - rect.top });
   };
 
-  // Detectie Touch (pentru Mobil)
   const handleTouchMove = (e: TouchEvent<HTMLDivElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
     const touch = e.touches[0];
@@ -39,6 +38,11 @@ const SpotlightCard = ({ service }: { service: typeof services[0] }) => {
       onTouchEnd={() => setIsHovered(false)}
       className="group relative bg-white/5 border border-white/10 rounded-[2rem] md:rounded-[2.5rem] p-6 md:p-10 overflow-hidden backdrop-blur-3xl hover:bg-white/[0.07] transition-all duration-500 min-h-[400px] md:min-h-[450px] flex flex-col justify-between"
     >
+      {/* NOU: Unda locală care stă mereu în spatele cardului pe MOBIL */}
+      <div className="md:hidden absolute inset-0 z-0">
+        <LocalWave colorDelay={index * 1.5} />
+      </div>
+
       <div 
         className="pointer-events-none absolute inset-0 z-10 transition-opacity duration-500"
         style={{
@@ -80,7 +84,6 @@ export default function HomePage() {
       </nav>
 
       <section className="relative z-10 pt-10 md:pt-6 pb-12 md:pb-16 px-6 max-w-6xl mx-auto text-center">
-        {/* Responsive Text: text-5xl pe mobil, 7.5rem pe desktop */}
         <h1 className="text-5xl sm:text-6xl md:text-[7.5rem] font-bold tracking-tighter mb-4 mix-blend-difference leading-[0.9] md:leading-[0.8] text-white">
           Design is <br /> Everything.
         </h1>
@@ -89,10 +92,9 @@ export default function HomePage() {
         </p>
       </section>
 
-      {/* Grid: 1 coloană pe mobil, 3 pe desktop */}
       <section id="services" className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-4 p-4 max-w-7xl mx-auto mb-20 md:mb-40">
-        {services.map((s) => (
-          <SpotlightCard key={s.id} service={s} />
+        {services.map((s, index) => (
+          <SpotlightCard key={s.id} service={s} index={index} />
         ))}
       </section>
     </main>

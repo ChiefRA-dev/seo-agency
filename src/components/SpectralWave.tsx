@@ -1,28 +1,12 @@
 'use client';
 import { motion } from 'framer-motion';
-import { useEffect, useState } from 'react';
 
 export const SpectralWave = () => {
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkSize = () => setIsMobile(window.innerWidth < 1024);
-    checkSize();
-    window.addEventListener('resize', checkSize);
-    return () => window.removeEventListener('resize', checkSize);
-  }, []);
-
-  // Calibrare V8.1: Goliath Stretch (+30% distanță & amplitudine compensată)
-  const START_Y_MOBILE = 5500; 
-  const STEP_Y_MOBILE = 5200;  // 4000 * 1.3 = 5200
-  const AMP_MOBILE = 1500;     // Mărită pentru a compensa scara viewBox
-  const STROKE_MOBILE = 280;   // Îngroșată pentru densitate maximă de culoare
-
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
+    // "hidden md:block" garantează că acest sistem EXISTĂ DOAR PE DESKTOP
+    <div className="hidden md:block absolute inset-0 overflow-hidden pointer-events-none z-0">
       <svg
-        // ViewBox extins la 40000px pentru a suporta spațierea de tip Goliath
-        viewBox={isMobile ? "0 0 1440 40000" : "0 0 1440 5000"} 
+        viewBox="0 0 1440 5000" 
         className="w-full h-full opacity-90"
         preserveAspectRatio="none"
       >
@@ -41,22 +25,9 @@ export const SpectralWave = () => {
           </filter>
         </defs>
 
-        {isMobile ? (
-          <>
-            <Wave y={START_Y_MOBILE} amp={AMP_MOBILE} dur={10} delay={0} width={STROKE_MOBILE} />
-            <Wave y={START_Y_MOBILE + STEP_Y_MOBILE} amp={AMP_MOBILE} dur={12} delay={1} width={STROKE_MOBILE} />
-            <Wave y={START_Y_MOBILE + STEP_Y_MOBILE * 2} amp={AMP_MOBILE} dur={14} delay={2} width={STROKE_MOBILE} />
-            <Wave y={START_Y_MOBILE + STEP_Y_MOBILE * 3} amp={AMP_MOBILE} dur={16} delay={3} width={STROKE_MOBILE} />
-            <Wave y={START_Y_MOBILE + STEP_Y_MOBILE * 4} amp={AMP_MOBILE} dur={13} delay={4} width={STROKE_MOBILE} />
-            <Wave y={START_Y_MOBILE + STEP_Y_MOBILE * 5} amp={AMP_MOBILE} dur={15} delay={5} width={STROKE_MOBILE} />
-          </>
-        ) : (
-          /* --- DESKTOP V2.4 (NEATINSĂ) --- */
-          <>
-            <Wave y={2100} amp={900} dur={12} delay={0} width={120} />
-            <Wave y={3850} amp={900} dur={15} delay={2} width={130} />
-          </>
-        )}
+        {/* Desktop V8.1 Stabil - NU ATINGEM */}
+        <Wave y={2100} amp={900} dur={12} delay={0} width={120} />
+        <Wave y={3850} amp={900} dur={15} delay={2} width={130} />
       </svg>
     </div>
   );
